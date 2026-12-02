@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenLens — LLM API Telemetry & Cost Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="index.html" class="btn-ghost" style="text-decoration:none;">← Home</a>
+        <h1>TokenLens</h1>
+        <span class="version-tag">v1.0</span>
+      </div>
+
+      <nav class="toolbar-controls" aria-label="Dashboard controls">
+        <!-- Real functional connection status (updated by JS fetch) -->
+        <span id="dbStatusBadge" class="status-pill checking" title="MongoDB & API connection status">
+          Checking DB...
+        </span>
+
+        <!-- Currency Switcher -->
+        <div class="segmented-control" role="group" aria-label="Currency">
+          <button type="button" id="btnINR" class="seg-btn active">₹ INR</button>
+          <button type="button" id="btnUSD" class="seg-btn">$ USD</button>
+        </div>
+
+        <!-- Light / Dark Mode Switcher -->
+        <button type="button" id="themeToggleBtn" class="control-btn" aria-label="Toggle color theme">
+          Dark Mode
+        </button>
+
+        <a href="/api/logs/export.csv" class="control-btn">Export CSV</a>
+        <button id="clearBtn" type="button" class="control-btn danger">Clear</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Prompt Input Console -->
+    <section class="panel">
+      <form id="promptForm" class="console-form">
+        <div class="form-row">
+          <div class="field-group flex-grow">
+            <label for="apiKeyInput" class="sr-only">Groq API Key</label>
+            <input type="password" id="apiKeyInput" placeholder="Groq API Key (gsk_...)" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label for="modelSelect" class="sr-only">Model</label>
+            <select id="modelSelect">
+              <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+              <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <textarea id="promptInput" rows="2" placeholder="Enter prompt to benchmark tokens and cost... (Ctrl + Enter)" required></textarea>
+          <button type="submit" id="sendBtn" class="submit-btn">Send</button>
+        </div>
+
+        <p id="errorBanner" class="error-msg" hidden></p>
+      </form>
+    </section>
+
+    <!-- 3 KPI Cards (Flexbox Equal-Width Row) -->
+    <section class="kpi-row">
+      <article class="panel kpi-card">
+        <span class="kpi-label">LAST REQUEST TOKENS</span>
+        <strong id="lastTokensVal" class="kpi-value">0</strong>
+        <span id="lastSplitVal" class="kpi-sub">0 prompt · 0 completion</span>
+      </article>
+
+      <article class="panel kpi-card">
+        <span class="kpi-label">TOTAL SESSION TOKENS</span>
+        <strong id="totalTokensVal" class="kpi-value">0</strong>
+        <span id="requestCountVal" class="kpi-sub">0 requests · 0.0 tok/s avg</span>
+      </article>
+
+      <article class="panel kpi-card">
+        <span class="kpi-label">ESTIMATED COST</span>
+        <strong id="estimatedCostVal" class="kpi-value">₹0.0000</strong>
+        <span id="secondaryCostVal" class="kpi-meta">≈ $0.00000 USD (@ ₹84.5/$)</span>
+      </article>
+    </section>
+
+    <!-- Time-Series Chart -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Token Consumption — Time Series</h2>
+        <div class="legend-group">
+          <span class="legend-item"><span class="swatch primary"></span> Total Tokens</span>
+          <span class="legend-item"><span class="swatch secondary"></span> Completion Tokens</span>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="telemetryChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Model Output & Raw JSON Split (Flexbox) -->
+    <section id="replyPanel" class="split-row" hidden>
+      <article class="panel flex-2">
+        <div class="panel-header">
+          <h2>Model Output</h2>
+          <span id="replyLatency" class="mono-note">0 ms</span>
+        </div>
+        <pre id="replyOutput" class="output-block"></pre>
+      </article>
+
+      <article class="panel flex-1">
+        <div class="panel-header">
+          <h2>Usage Metadata</h2>
+          <button id="copyJsonBtn" type="button" class="control-btn small">Copy JSON</button>
+        </div>
+        <pre id="rawJsonOutput" class="json-block"></pre>
+      </article>
+    </section>
+
+    <!-- Request History Table -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Request History (MongoDB)</h2>
+        <span class="mono-note">Select a row to inspect output</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Prompt</th>
+              <th>Model</th>
+              <th>In / Out</th>
+              <th>Total</th>
+              <th>Cost</th>
+              <th>Latency</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody">
+            <tr><td colspan="7" class="empty-row">No requests logged yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

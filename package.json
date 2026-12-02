@@ -1,0 +1,28 @@
+{
+  "name": "tokenlens",
+  "version": "1.0.0",
+  "description": "Client-Side & Serverless LLM Observability Dashboard",
+  "main": "index.js",
+  "scripts": {
+    "dev": "netlify dev",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Devansh Raizada",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1",
+    "serverless-http": "^4.0.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.20.1"
+  },
+  "allowScripts": {
+    "netlify-cli@27.20.1": true,
+    "esbuild@0.28.1": true
+  }
+}
